@@ -40,7 +40,11 @@ namespace FastScriptReload.Editor.AssemblyPostProcess
 
             // var assembly = AssemblyDefinition.ReadAssembly(path, readerParams);
             var readAssemblyMethod = AssemblyDefinitionType.GetMethod("ReadAssembly", new[] { typeof(string), ReaderParametersType });
+#if UNITY_6000_7_OR_NEWER
+            var assemblyDef = readAssemblyMethod.Invoke(null, new[] { UnityEngine.AssemblyExtension.GetLoadedAssemblyPath(changedAssembly), readerParams });
+#else
             var assemblyDef = readAssemblyMethod.Invoke(null, new[] { changedAssembly.Location, readerParams });
+#endif
 
             try
             {

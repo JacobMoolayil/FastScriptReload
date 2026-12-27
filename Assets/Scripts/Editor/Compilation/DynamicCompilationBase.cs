@@ -320,20 +320,30 @@ namespace FastScriptReload.Editor.Compilation
         protected static List<string> ResolveReferencesToAdd(List<string> excludeAssyNames)
         {
             var referencesToAdd = new List<string>();
+#if UNITY_6000_7_OR_NEWER
+            foreach (var assembly in UnityEngine.Assemblies.CurrentAssemblies
+                         .GetLoadedAssemblies() //TODO: PERF: just need to load once and cache? or get assembly based on changed file only?
+#else
             foreach (var assembly in AppDomain.CurrentDomain
                          .GetAssemblies() //TODO: PERF: just need to load once and cache? or get assembly based on changed file only?
+#endif
                          .Where(a => excludeAssyNames.All(assyName => !a.FullName.StartsWith(assyName))
 												&& CustomAttributeExtensions.GetCustomAttribute<DynamicallyCreatedAssemblyAttribute>((Assembly)a) == null))
             {
                 try
                 {
-                    if (string.IsNullOrEmpty(assembly.Location))
+#if UNITY_6000_7_OR_NEWER
+                    var asmLocation = UnityEngine.AssemblyExtension.GetLoadedAssemblyPath(assembly);
+#else
+                    var asmLocation = assembly.Location;
+#endif
+                    if (string.IsNullOrEmpty(asmLocation))
                     {
                         LoggerScoped.LogDebug($"FastScriptReload: Assembly location is null, usually dynamic assembly, harmless.");
                         continue;
                     }
 
-                    referencesToAdd.Add(assembly.Location);
+                    referencesToAdd.Add(asmLocation);
                 }
                 catch (Exception)
                 {

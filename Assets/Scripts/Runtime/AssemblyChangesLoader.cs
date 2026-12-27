@@ -224,7 +224,10 @@ namespace FastScriptReload.Runtime
                     return;
                 }
                        //TODO: perf - could find them in different way?
-#if UNITY_6000_0_OR_NEWER // added new FindObjectsByType
+#if UNITY_6000_7_OR_NEWER
+                foreach (var instanceOfType in UnityEngine.Object.FindObjectsByType(originalType, FindObjectsInactive.Exclude))
+                    onScriptHotReloadFn.Invoke(instanceOfType, null);
+#elif UNITY_6000_0_OR_NEWER // added new FindObjectsByType
                 foreach (var instanceOfType in UnityEngine.Object.FindObjectsByType(originalType, FindObjectsSortMode.None))
                     onScriptHotReloadFn.Invoke(instanceOfType, null);
 #elif UNITY_2021_1_OR_NEWER // keeping FindObjectOfType for older unity versions

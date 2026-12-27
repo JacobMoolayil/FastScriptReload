@@ -5,7 +5,9 @@ using ImmersiveVRTools.Editor.Common.WelcomeScreen.PreferenceDefinition;
 namespace FastScriptReload.Editor
 {
     [Serializable]
+#pragma warning disable UAC1002
     public class FileWatcherSetupEntry: JsonObjectListSerializable<FileWatcherSetupEntry>
+#pragma warning restore UAC1002
     { 
         public string path;
         public string filter;

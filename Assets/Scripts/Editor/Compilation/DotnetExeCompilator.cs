@@ -125,7 +125,9 @@ namespace FastScriptReload.Editor.Compilation
 
                 var exitCode = ExecuteDotnetExeCompilation(_dotnetExePath, _cscDll, rspFile, outLibraryPath, out var outputMessages);
 
+#pragma warning disable UAC0020
                 var compiledAssembly = Assembly.LoadFrom(outLibraryPath);
+#pragma warning restore UAC0020
                 return new CompileResult(outLibraryPath, outputMessages, exitCode, compiledAssembly, createSourceCodeCombinedResult.SourceCode,
                     sourceCodeCombinedFilePath, createInternalVisibleToAsmElapsedMilliseconds);
             }
@@ -195,7 +197,11 @@ You can also:
                     var createdAssemblyWithInternalsVisibleToNewlyCompiled = AddInternalsVisibleToForAllUserAssembliesPostProcess.CreateAssemblyWithInternalsContentsVisibleTo(
                         friendAssembly, asmName
                     );
+#if UNITY_6000_7_OR_NEWER
+                    originalAssemblyPathToAsmWithInternalsVisibleToCompiled.Add(UnityEngine.AssemblyExtension.GetLoadedAssemblyPath(friendAssembly), createdAssemblyWithInternalsVisibleToNewlyCompiled);
+#else
                     originalAssemblyPathToAsmWithInternalsVisibleToCompiled.Add(friendAssembly.Location, createdAssemblyWithInternalsVisibleToNewlyCompiled);
+#endif
                 }
             }
             catch (Exception e)
@@ -223,7 +229,11 @@ You can also:
             // FSR (via Harmony) originally did this search by enumerating assembly.GetTypes().
             // I can't see anything in the documentation suggesting the assembly.GetType(typeName) version misses any cases.
             // It's much faster.
+#if UNITY_6000_7_OR_NEWER
+            assembly = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().SingleOrDefault(asm => asm.GetType(typeName, false) != null);
+#else
             assembly = AppDomain.CurrentDomain.GetAssemblies().SingleOrDefault(asm => asm.GetType(typeName, false) != null);
+#endif
 
             if (assembly != null) _typeNameAssemblyCache.Add(typeName, assembly);
             return assembly;
@@ -238,7 +248,11 @@ You can also:
             if (!_assemblyNameToFriendAssemblyCache.TryGetValue(assemblyName, out var assemblies))
             {
                 _assemblyNameToFriendAssemblyCache[assemblyName] = assemblies = new();
+#if UNITY_6000_7_OR_NEWER
+                foreach (var assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
+#else
                 foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+#endif
                 {
                     if (assembly.IsDynamic) continue;
 

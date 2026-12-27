@@ -31,7 +31,11 @@ namespace FastScriptReload.Runtime
                 var typeLookupSw = new Stopwatch();
                 typeLookupSw.Start();
 
+#if UNITY_6000_7_OR_NEWER
+                _allTypesInNonDynamicGeneratedAssemblies = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies()
+#else
                 _allTypesInNonDynamicGeneratedAssemblies = AppDomain.CurrentDomain.GetAssemblies()
+#endif
                     .Where(a => !CustomAttributeExtensions.GetCustomAttributes<DynamicallyCreatedAssemblyAttribute>((Assembly)a).Any())
                     .SelectMany(a => a.GetTypes())
                     .GroupBy(t => t.FullName)
